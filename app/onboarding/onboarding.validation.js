@@ -1,19 +1,46 @@
-const { body} = require('express-validator');
+const { body } = require('express-validator');
 
 
+const loginValidationRules = [
+  body('email')
+    .notEmpty()
+    .withMessage('Email is required')
+    .isEmail()
+    .withMessage('Invalid email format'),
 
-const loginValidationRules=[
-    body('email').notEmpty().withMessage("Invalid Email"),
-    body('password').isLength({min:6}).withMessage("minimum length is 6 ")
-]
+  body('password')
+    .notEmpty()
+    .withMessage('Password is required')
+    .isLength({ min: 6 })
+    .withMessage('Minimum length of password is 6')
+];
 
-const memberValidationRules =[
-    body('name').isLength({min:5}).withMessage("Name must be at least five character long"),
-    body('email').notEmpty().withMessage("Invalid Email"),
-    body('password', 'Minimun length of password is 6').notEmpty().isLength({min:6}),
-    body('gender', 'select gender').notEmpty(),
-    body('phone').notEmpty(),isLength(10)
 
-]
+const signupValidationRules = [
+  body('name')
+    .isLength({ min: 5 })
+    .withMessage('Name must be at least five characters long'),
 
-module.exports={loginValidationRules,memberValidationRules}
+  body('email')
+    .notEmpty()
+    .withMessage('Email is required')
+    .isEmail()
+    .withMessage('Invalid email format'),
+
+  body('password')
+    .notEmpty()
+    .isLength({ min: 6 })
+    .withMessage('Minimum length of password is 6'),
+
+  body('gender')
+    .notEmpty()
+    .withMessage('Please select gender'),
+
+  body('phone')
+    .notEmpty()
+    .isLength({ min: 10, max: 10 })
+    .withMessage('Phone number must be exactly 10 digits')
+];
+
+
+module.exports={loginValidationRules,signupValidationRules}

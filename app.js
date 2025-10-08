@@ -11,7 +11,7 @@ dbConnection();
 var indexRouter = require('./routes/index');
 var usersRouter = require('./routes/users');
 const onboardingRouter = require('./app/onboarding/onboarding.route');
-const memberRouter = require('./app/member/member.route');
+const userRouter = require('./app/user/user.route');
 const bookRouter = require('./app/book/book.route');
 const categoryRouter = require('./app/category/category.route');
 const verifyToken = require('./helper/privateMiddleware');
@@ -28,7 +28,7 @@ app.use(cookieParser());
 app.use(express.static(path.join(__dirname, 'public')));
 
 app.use('/onboarding', onboardingRouter);
-app.use('/member',[verifyToken], memberRouter);
+app.use('/user',[verifyToken], userRouter);
 app.use('/book',[verifyToken], bookRouter);
 app.use('/category',[verifyToken], categoryRouter);
 // app.use('')
