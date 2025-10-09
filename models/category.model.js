@@ -1,7 +1,7 @@
 const mongoose = require('mongoose');
 
 const categorySchema = new mongoose.Schema({
-    category_id: {
+    category_code: {
         type: String,
         required: true
     },

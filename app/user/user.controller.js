@@ -50,4 +50,26 @@ async function deleteUser(req,res,next){
     }
 }
 
-module.exports = {addUser,updateUser,deleteUser,userList}
+async function activeUsers(req,res){
+    try{
+        const page = parseInt(req.query.page);
+        const limit = parseInt(req.query.limit);
+        const skip = (page-1)*limit;
+        const query = {status:true}
+        const searchkey =  req.query.q;
+        if(searchkey)
+        {
+            query.status = {$regex : searchkey,$option : 'i'}
+        }
+        const availableUser = await User.find(query).limit(limit).select("-password").skip(skip).lean();
+        // const availableUser = await User.find({status:true}).select("-password").skip(skip).limit(limit);
+            
+        return res.status(200).json({message:"Active users" , data:availableUser})
+    }
+    catch(err)
+    {
+        return res.status(400).json({error:err.message})
+    }
+}
+
+module.exports = {addUser,updateUser,deleteUser,userList,activeUsers}

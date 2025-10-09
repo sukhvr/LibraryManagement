@@ -5,9 +5,9 @@ const Category = require('../../models/category.model');
 
 async function addCategory(req, res) {
     try {
-        const { category_id, category_name } = req.body;
-        const newbook = await Category.create({ category_id, category_name });
-        return res.status(201).json({ message: "Book added", newbook });
+        const { category_code, category_name } = req.body;
+        const category = await Category.create({ category_code, category_name });
+        return res.status(201).json({ message: "Category added", category });
     }
     catch (err) {
         return res.status(400).json({ error: err.message })
@@ -27,7 +27,7 @@ async function categoryList(req, res) {
 async function updateCategory(req, res) {
     try {
         const updated = await Category.findByIdAndUpdate(req.params.id, req.body, { new: true })
-        return res.status.json({ message: "category updated", updated })
+        return res.status.json({ message: "Category updated", updated })
     }
     catch (err) {
         return res.status(400).json({error: err.message})
@@ -37,7 +37,7 @@ async function deleteCategory(req,res)
 {
     try{
         const deleted = await Category.findByIdAndDelete(req.params.id)
-        return res.status.json({ message: "category deleted", deleted })
+        return res.status.json({ message: "Category deleted", deleted })
     }
     catch(err)
     {

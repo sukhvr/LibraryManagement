@@ -13,6 +13,7 @@ var usersRouter = require('./routes/users');
 const onboardingRouter = require('./app/onboarding/onboarding.route');
 const userRouter = require('./app/user/user.route');
 const bookRouter = require('./app/book/book.route');
+const borrowRouter = require('./app/borrow/borrow.route');
 const categoryRouter = require('./app/category/category.route');
 const verifyToken = require('./helper/privateMiddleware');
 var app = express();
@@ -30,7 +31,11 @@ app.use(express.static(path.join(__dirname, 'public')));
 app.use('/onboarding', onboardingRouter);
 app.use('/user',[verifyToken], userRouter);
 app.use('/book',[verifyToken], bookRouter);
+app.use('/borrow',[verifyToken], borrowRouter);
 app.use('/category',[verifyToken], categoryRouter);
+
+
+
 // app.use('')
 
 // catch 404 and forward to error handler

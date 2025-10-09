@@ -36,7 +36,7 @@ const userSchema = new mongoose.Schema({
     },
     status: {
         type: Boolean,
-        required: true,
+        // required: true,
         default: true
     },
     membership_date: {

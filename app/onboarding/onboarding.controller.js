@@ -63,20 +63,20 @@ async function register(req, res, next) {
 async function login(req, res) {
     try {
         const { email, password, role } = req.body;
-        const userExists = await User.findOne({ email })
+        const user = await User.findOne({ email })
 
-        if (!userExists) {
+        if (!user) {
             return res.status(400).send('Invalid credentials');
         }
-        const isMatch = await bcrypt.compare(password, userExists.password);
+        const isMatch = await bcrypt.compare(password, user.password);
         if (!isMatch) {
             return res.status(400).send('Invalid credentials');
         }
         //token create
-        const token = jwt.sign({ id: userExists._id }, '123');
+        const token = jwt.sign({ id: user._id }, '123');
         console.log("token", token)
 
-        res.status(200).send({ token });
+        res.status(200).send({ token , role:user.role});
     }
     catch (err) {
         return res.status(400).json({ error: err.message })

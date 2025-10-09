@@ -15,11 +15,22 @@ const bookSchema   = new mongoose.Schema({
     edition:{
         type:String
     },
-    category_id:{} ,
-    issued: {type:Boolean, default: false},
-    publisher_id :{},
-    total_copies :{type: Number},
-    available_copies:{type:Number}
+    category:{
+         type : mongoose.Schema.Types.ObjectId,
+         ref : "Category",
+         required : true
+    },
+    isBorrowed:
+     {
+        type:Boolean, default: false
+    },
+     // publisher_id :{},/
+    total_copies :{
+        type: Number
+    },
+    available_copies:{
+        type:Number
+    }
 })
 
 const Book= mongoose.model('Book',bookSchema)
