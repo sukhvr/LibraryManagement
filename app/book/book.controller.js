@@ -5,13 +5,22 @@ const Book = require('../../models/book.model')
 
 async function addBook(req,res){
     try{
-        const{title,isbn,publish_year,edition,category_id,publisher_id,total_copies,available_copies}= req.body;
+        const{title,isbn,publish_year,edition,category,publisher_id,total_copies,available_copies}= req.body;
         const existingBook = await Book.findOne({title})
         if(existingBook)
         {
             return res.status(400).json({message:"Book already exists"})
         }
-        const newbook = await Book.create({title,isbn,publish_year,edition,category_id,publisher_id,total_copies,available_copies})
+        const newbook = await Book.create({
+            title,
+            isbn,
+            publish_year,
+            edition,
+            category,
+            publisher_id,
+            total_copies,
+            available_copies
+        })
         return res.status(201).json({message: "Book added successfully",newbook})
     }
     catch(err)
@@ -19,8 +28,6 @@ async function addBook(req,res){
         return res.status(400).json({error : err.message})
     }
 }
-
-
 async function bookList(req, res) {
     try {
         const page = parseInt(req.query.page) || 1;
@@ -66,20 +73,19 @@ async function availableBooks(req,res){
         const page = parseInt(req.query.page)||1;
         const limit = parseInt(req.query.limit)||10;
         const skip = (page-1)*limit;
-        const query = {available_copies:{$gt : 0 }};
+        // const query = {isBorrowed : false};
         const searchkey = req.query.q||'';
-        if(searchkey){
-            query.title = {$regex: searchkey, $option:'i'};
+         if(searchkey){
+            query.title = {$regex: searchkey, $options:'i'};
         }
-        const availableBooks = await Book.find(query).skip(skip).limit(limit).lean();
-        // const availableBooks = await Book.find({available_copies:{$gt : 0}},{title:{$regex:searchkey,$option: 'i'}}).skip(skip).limit(limit).lean()
+        // const availableBooks = await Book.find(query).skip(skip).limit(limit).lean();
+        const availableBooks = await Book.find({isBorrowed:false},{title:{$regex:searchkey,$option: 'i'}}).skip(skip).limit(limit).lean()
 
         return res.status(200).json({message:"Available books", availableBooks})
     }
     catch(err)
     {
         return res.status(400).json({error:err.message})
-
     }
 }
 module.exports = { addBook,bookList, updateBook, deleteBook,availableBooks}

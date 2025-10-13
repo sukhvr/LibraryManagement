@@ -34,9 +34,7 @@ async function register(req, res, next) {
             phone,
             address,
             emailVerified: false
-
         })
-
         const token = crypto.randomBytes(32).toString("hex");
         const hashtoken = crypto.createHash('sha256').update(token).digest("hex");
         await UserTokenModel.create({
@@ -59,7 +57,6 @@ async function register(req, res, next) {
         return res.status(400).json({ error: err.message })
     }
 }
-
 async function login(req, res) {
     try {
         const { email, password, role } = req.body;
@@ -82,7 +79,6 @@ async function login(req, res) {
         return res.status(400).json({ error: err.message })
     }
 }
-
 async function verifyEmail(req, res, next) {
     try {
         const { token } = req.params;
@@ -107,7 +103,6 @@ async function verifyEmail(req, res, next) {
         return res.status(500).json({ message: "Server error" });
     }
 }
-
 async function forgetPassword(req,res,next) {
     try{
         const{email} = req.body;

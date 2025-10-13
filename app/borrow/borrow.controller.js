@@ -4,11 +4,11 @@ const User = require('../../models/User.model')
 const Book = require('../../models/book.model')
 
 
-async function borrowBookList(req, res, next) {
+async function borrowedBookList(req, res, next) {
     try {
         const borrowBooks = await Borrow.find()
-            .populate('user._id', 'name email role')
-            .populate('book_id', 'title')
+            .populate('user_id', 'name email role')
+            .populate('book_id', 'title category')
             .lean();
         if (!borrowBooks || borrowBooks.length === 0) {
             return res.status(400).json({ message: "No borrowed books found" })
@@ -20,9 +20,18 @@ async function borrowBookList(req, res, next) {
     }
 }
 // user issued books
-async function userBorrowBooks(req, res) {
+async function borrowedBooksByUser(req, res) {
     try {
+        const { id } = req.params;
+        // const user = await User.findOne({_id:id})
+        const user = await User.findById(id)
+        if (!user) {
+            return res.status(400).json({ message: "User not found" })
+        }
         const userbooks = await Borrow.aggregate([
+            {
+                $match: { user_id: user._id }
+            },
             {
                 $lookup: {
                     from: "users",
@@ -30,7 +39,7 @@ async function userBorrowBooks(req, res) {
                     foreignField: "_id",
                     as: "userData"
                 }
-            },
+            }, { $unwind: "$userData" },
             {
                 $lookup: {
                     from: "books",
@@ -40,6 +49,18 @@ async function userBorrowBooks(req, res) {
 
                 }
             },
+
+            { $unwind: "$bookData" },
+            {
+                $lookup:
+                {
+                    from: "categories",
+                    localField: "bookData.category",
+                    foreignField: "_id",
+                    as: "categoryData"
+                }
+            },
+            { $unwind: "$categoryData" },
             {
                 $project: {
                     borrow_id: 1,
@@ -47,21 +68,57 @@ async function userBorrowBooks(req, res) {
                     "userData.name": 1,
                     "userData.email": 1,
                     "userData.role": 1,
-                    "bookData.title": 1
+                    "bookData.title": 1,
+                    "categoryData.category": 1
                 }
             }
 
         ])
-        res.status(200).json({ message: "Issued books", data: userbooks })
+        // console.log("userBooks",userbooks)
+        return res.status(200).json({ message: `${user.name}Issued books `, data: userbooks })
     }
     catch (err) {
         return res.status(400).json({ error: err.message })
     }
 }
 
+async function bookIssue(req, res) {
+    try {
+        const { userId, bookId } = req.body;
+        const user = await User.findById(userId)
+        if (!user) {
+            return res.status(400).json({ message: "User not exists" })
+        }
+        const book = await Book.findById(bookId);
+        if (!book) {
+            return res.status(400).json({ message: "Book not exists" })
+        }
+        if (book.isavailable <= 0) {
+            return res.status(400).json({ message: "Book not available" })
+        }
 
+        const borrowDate = new Date();
+        const dueDate = new Date();
+        dueDate.setDate(borrowDate.getDate() + 14);
+        const returnDate = new Date();
 
-module.exports = { borrowBookList, userBorrowBooks }
+        const borrowbook = await Borrow.create({
+            user_id: user._id,
+            book_id: book._id,
+            borrow_date: borrowDate,
+            due_date: dueDate,
+            return_date: "null" || returnDate
+        })
+        book.available_copies -= 1;
+        await book.save();
+        return res.status(200).json({ message: "Book issued successfully", borrowbook })
+    }
+    catch (err) {
+        return res.status(400).json({ error: err.message })
+    }
+}
+
+module.exports = { borrowedBookList, borrowedBooksByUser, bookIssue }
 
 
 

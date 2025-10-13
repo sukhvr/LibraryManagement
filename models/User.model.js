@@ -41,7 +41,6 @@ const userSchema = new mongoose.Schema({
     },
     membership_date: {
         type: Date
-
     },
     membership_type: {
         type: String

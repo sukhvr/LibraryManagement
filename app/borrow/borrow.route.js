@@ -1,9 +1,10 @@
 const express = require('express');
-const { borrowBookList, userBorrowBooks } = require('./borrow.controller');
+const { borrowedBookList,borrowedBooksByUser, bookIssue  } = require('./borrow.controller');
 const borrowRouter = express.Router();
 
 
-borrowRouter.get('/list',borrowBookList);
-borrowRouter.get('/userborrowbooks', userBorrowBooks);
+borrowRouter.get('/list',borrowedBookList);
+borrowRouter.get('/userborrowbooks/:id', borrowedBooksByUser );
+borrowRouter.get('/bookissue',bookIssue)
 
 module.exports = borrowRouter;

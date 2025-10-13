@@ -1,18 +1,30 @@
 const mongoose = require('mongoose');
+const Category = require('./category.model');
 
 
 const borrowSchema = new mongoose.Schema({
-    book_id: {
-        type: mongoose.Schema.Types.ObjectId,
-        ref: 'Book'
-    },
     user_id: {
         type: mongoose.Schema.Types.ObjectId,
-        ref: 'User'
+        ref: 'User',
+        required:true
     },
-    borrow_date: { type: Date },
-    due_date: { type: Date },
-    return_date: { type: Date }
+    book_id: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'Book',
+        required:true
+    },
+    borrow_date: {
+        type: Date
+    },
+    due_date: {
+        type: Date
+    },
+    return_date: {
+        type: Date
+    },
+    retured:{
+        type:Boolean
+    }
 })
 
 const Borrow = mongoose.model('Borrow', borrowSchema);
