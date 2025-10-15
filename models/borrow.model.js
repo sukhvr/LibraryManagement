@@ -20,10 +20,16 @@ const borrowSchema = new mongoose.Schema({
         type: Date
     },
     return_date: {
-        type: Date
+        type: Date,
+        default:null
     },
     retured:{
-        type:Boolean
+        type:Boolean,
+        default:false
+    },
+    penalty:{
+        type :Number,
+        default : 0
     }
 })
 

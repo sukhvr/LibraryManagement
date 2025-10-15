@@ -73,15 +73,15 @@ async function availableBooks(req,res){
         const page = parseInt(req.query.page)||1;
         const limit = parseInt(req.query.limit)||10;
         const skip = (page-1)*limit;
-        // const query = {isBorrowed : false};
+        const query = {isBorrowed : false};
         const searchkey = req.query.q||'';
          if(searchkey){
             query.title = {$regex: searchkey, $options:'i'};
         }
-        // const availableBooks = await Book.find(query).skip(skip).limit(limit).lean();
-        const availableBooks = await Book.find({isBorrowed:false},{title:{$regex:searchkey,$option: 'i'}}).skip(skip).limit(limit).lean()
-
-        return res.status(200).json({message:"Available books", availableBooks})
+         const availableBooks = await Book.find(query).skip(skip).limit(limit).lean();
+        //const availableBooks = await Book.find({isBorrowed:false},{title:{$regex:searchkey,$options: 'i'}}).skip(skip).limit(limit).lean()
+        const totalbooks = await Book.countDocuments(query);
+        return res.status(200).json({message:"Available books", total:availableBooks.length ,currentPage:page, totalPages:Math.ceil(totalbooks/limit) ,data:availableBooks})
     }
     catch(err)
     {

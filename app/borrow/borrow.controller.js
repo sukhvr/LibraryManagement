@@ -100,17 +100,16 @@ async function bookIssue(req, res) {
         const borrowDate = new Date();
         const dueDate = new Date();
         dueDate.setDate(borrowDate.getDate() + 14);
-        const returnDate = new Date();
 
         const borrowbook = await Borrow.create({
             user_id: user._id,
             book_id: book._id,
             borrow_date: borrowDate,
             due_date: dueDate,
-            return_date: "null" || returnDate
+            return_date: null
         })
         book.available_copies -= 1;
-        await book.save();
+        await book.save( {validateBeforeSave:false});
         return res.status(200).json({ message: "Book issued successfully", borrowbook })
     }
     catch (err) {
@@ -118,7 +117,45 @@ async function bookIssue(req, res) {
     }
 }
 
-module.exports = { borrowedBookList, borrowedBooksByUser, bookIssue }
+async function returnBook(req, res) {
+    try {
+        const { borrowId } = req.body;
+        console.log("borrowId=", borrowId)
+        const borrowRecord = await Borrow.findById(borrowId).populate('book_id')
+        if (!borrowRecord) {
+            return res.status(400).json({ message: "Borrow record not find" })
+        }
+
+        const returnDate = new Date();
+        let latefee = 0;
+
+        if (returnDate > borrowRecord.due_date) {
+            const diffTime = Math.abs(returnDate - borrowRecord.due_date);
+            const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+            latefee = diffDays * 10;
+            console.log("latefee=",latefee)
+        }
+
+        borrowRecord.return_date = returnDate;
+        borrowRecord.penalty = latefee;
+        await borrowRecord.save();
+
+        borrowRecord.retured = true;
+        borrowRecord.book_id.available_copies += 1;
+        await borrowRecord.book_id.save({validateBeforeSave:false});
+
+        return res.status(200).json({
+            message: latefee > 0 ? `Book returned late. Penalty: ₹${latefee}` : "Book returned on time",
+            borrowRecord
+        });
+
+
+    }
+    catch (err) {
+        return res.status(400).json({ error: err.message })
+    }
+}
+module.exports = { borrowedBookList, borrowedBooksByUser, bookIssue, returnBook }
 
 
 
